@@ -7,7 +7,11 @@ const { clear } = useUserSession()
     <v-navigation-drawer permanent>
       <v-list nav>
         <v-list-item to="/admin" title="Dashboard" />
-        <v-list-item to="/admin/records" title="Records" />
+        <v-list-item to="/admin/athletes" title="Athletes" />
+        <v-list-item to="/admin/honour-boards" title="Honour Boards" />
+        <v-list-item to="/admin/championships" title="Championships" />
+        <v-list-item to="/admin/events" title="Events" />
+        <v-list-item to="/admin/results" title="Results" />
       </v-list>
     </v-navigation-drawer>
 

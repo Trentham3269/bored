@@ -8,6 +8,7 @@ export default defineNuxtConfig({
     // now admin-editable content, not static placeholder data
     '/': { swr: 3600 },
     '/athletes/**': { swr: 3600 },
+    '/honour-boards/**': { swr: 3600 },
     // authenticated / admin: rendered client-side, no SSR cookie/cache complexity
     '/app/**': { ssr: false },
     '/admin/**': { ssr: false }

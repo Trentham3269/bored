@@ -32,11 +32,11 @@ This is a Nuxt 4 app (uses the `app/` srcDir convention — pages, layouts, midd
 
 The app has three permission tiers, each enforced in two independent places:
 
-1. **Public** (`/`, `/athletes/**`) — no auth required, browse *categories and names only*: honour boards, championships, athlete names. No actual result/achievement data.
+1. **Public** (`/`, `/honour-boards/[id]`, `/athletes/**`) — no auth required, browse *categories and names only*: honour boards, championships, athlete names. No actual result/achievement data.
 2. **Authenticated** (`/app/**`) — any logged-in user, full drill-down: the actual events under a championship, results under an event, an athlete's full result history.
 3. **Admin** (`/admin/**`) — only `role: 'admin'` users, full CRUD on all five entities.
 
-The public tier genuinely *stops* at two list pages — there's no redacted "detail" view for this domain, unlike a generic resource. `/` and `/athletes` link straight into `/app/championships/[id]`, `/app/events/[id]`, `/app/athletes/[id]` even for anonymous users; clicking through as anonymous just triggers the existing `auth` middleware redirect to `/login?redirect=...`. There's no separate authenticated copy of the browse UI — don't add one.
+The public tier genuinely *stops* at browsing categories/names — there's no redacted "detail" view for this domain, unlike a generic resource. `/honour-boards/[id]` is just a scoped view of the same category/name data already on `/` (championships under one board, for breadcrumb navigation) — it does not show events or results either. `/`, `/honour-boards/[id]`, and `/athletes` link straight into `/app/championships/[id]`, `/app/events/[id]`, `/app/athletes/[id]` even for anonymous users; clicking through as anonymous just triggers the existing `auth` middleware redirect to `/login?redirect=...`. There's no separate authenticated copy of the browse UI — don't add one.
 
 `/api/athletes/index.get.ts` (public list) and `/api/athletes/[id].get.ts` (authenticated detail) sharing a path prefix is normal REST (list vs. member, different auth), **not** the field-redaction anti-pattern this doc warns against elsewhere — admin endpoints never reuse these authenticated-tier detail endpoints for edit-form prefill either (they carry large nested arrays an edit form doesn't need); every admin entity has its own standalone `[id].get.ts` for that.
 
@@ -49,7 +49,7 @@ There is no row-level/ownership access control anywhere in the app — authentic
 ### Rendering strategy (`nuxt.config.ts` routeRules)
 
 Rendering is chosen per tier, not uniformly:
-- `/` and `/athletes/**` are cached (`swr: 3600`), not prerendered — this content is admin-editable (championships/honour boards/athletes can be created, renamed, deleted), so a hard prerender would go stale until the next full deploy and would require a populated DB at build time. `swr` avoids both.
+- `/`, `/honour-boards/**`, and `/athletes/**` are cached (`swr: 3600`), not prerendered — this content is admin-editable (championships/honour boards/athletes can be created, renamed, deleted), so a hard prerender would go stale until the next full deploy and would require a populated DB at build time. `swr` avoids both.
 - `/app/**` and `/admin/**` are `ssr: false` (client-rendered) **on purpose** — SSR-ing authenticated pages means forwarding session cookies through SSR and risking a CDN/cache leaking one user's rendered HTML to another. Logged-in users don't need the fast-first-paint benefit SSR gives anonymous visitors, so this sidesteps that whole problem. Don't turn SSR on for these routes without re-solving that.
 
 ### Data schema

@@ -3,9 +3,16 @@ definePageMeta({ layout: 'app', middleware: 'auth' })
 
 const route = useRoute()
 const { data: championship } = await useChampionship(route.params.id as string)
+
+const breadcrumbs = computed(() => [
+  { title: 'Honour Boards', to: '/' },
+  { title: championship.value?.honourBoard.name, to: `/honour-boards/${championship.value?.honourBoard.id}` },
+  { title: championship.value?.name, disabled: true }
+])
 </script>
 
 <template>
+  <v-breadcrumbs v-if="championship" :items="breadcrumbs" />
   <v-card v-if="championship" :title="championship.name" :subtitle="championship.honourBoard.name">
     <v-list lines="two">
       <v-list-item

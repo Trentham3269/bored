@@ -28,5 +28,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
 
+  // UI-only narrowing to Kings/Queens "for now" — see CLAUDE.md.
+  row.results = row.results.filter((r) => r.event.championship.honourBoard.name === 'Kings/Queens')
+
   return row
 })

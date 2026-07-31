@@ -46,6 +46,8 @@ Access is enforced twice, and the two layers are not redundant:
 
 There is no row-level/ownership access control anywhere in the app — authenticated data is not scoped per-user, so don't add owner checks unless that requirement changes.
 
+**Public/authenticated browsing is currently narrowed to the Kings/Queens honour board only** — a deliberate, reversible UI-layer decision ("focus on Kings/Queens for now"), not a data or schema change. `data/honour-board.csv`, the database, the schema, and `server/api/admin/**` all still hold/serve all 4 boards unfiltered; only `app/pages/index.vue` (finds the Kings/Queens entry client-side instead of listing all boards), `server/api/athletes/index.get.ts` (joins through to `honour_boards` and filters by name), and `server/api/athletes/[id].get.ts` (post-fetch filters `results` to Kings/Queens only) are narrowed. `/honour-boards/[id]` and `/api/honour-boards` stay general-purpose and still work for any board if visited directly — nothing links to a non-Kings/Queens board anymore, but nothing blocks one either. If this needs to be reversed later, these are the three files to revert.
+
 ### Rendering strategy (`nuxt.config.ts` routeRules)
 
 Rendering is chosen per tier, not uniformly:
